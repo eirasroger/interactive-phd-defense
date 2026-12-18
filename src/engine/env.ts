@@ -50,6 +50,9 @@ export const supportsWebGL = probeContext !== null;
 
 export const softwareRendering = detectSoftwareRendering(probeContext);
 
+// The probe has answered. Holding its context costs GPU memory for the page's life.
+probeContext?.getExtension('WEBGL_lose_context')?.loseContext();
+
 export function detectQualityTier(): QualityTier {
   const requested = requestedTier();
   if (requested) return requested;
@@ -78,3 +81,11 @@ export const qualityTier: QualityTier = detectQualityTier();
 /** Maximum renderer pixel ratio per tier. */
 export const maxPixelRatio: number =
   qualityTier === 'high' ? 2 : qualityTier === 'standard' ? 1.5 : 1;
+
+/**
+ * Phones and tablets show the 3D world as pre-rendered video: a GPU-class
+ * frame costs them seconds, and iOS kills the tab. `?backdrop=video` forces it
+ * on desktop.
+ */
+export const videoBackdrop: boolean =
+  isTouchPrimary() || params.get('backdrop') === 'video';

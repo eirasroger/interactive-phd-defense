@@ -58,8 +58,8 @@ export function bindPresenterInput(handlers: PresenterHandlers, signal: AbortSig
 const SWIPE_MIN_PX = 40;
 
 /**
- * Touch navigation for phones. A tap advances. Swipe left advances and swipe
- * right goes back.
+ * Touch navigation for phones. A tap on the right half advances and on the
+ * left half goes back. Swipe left advances and swipe right goes back.
  */
 export function bindTouchNavigation(
   handlers: Pick<PresenterHandlers, 'next' | 'previous'>,
@@ -73,6 +73,8 @@ export function bindTouchNavigation(
     'pointerdown',
     (event) => {
       if (event.pointerType !== 'touch') return;
+      // Buttons and links act on their own.
+      if ((event.target as Element | null)?.closest('button, a')) return;
       tracking = true;
       originX = event.clientX;
       originY = event.clientY;
@@ -94,6 +96,7 @@ export function bindTouchNavigation(
 
       if (dx <= -SWIPE_MIN_PX) handlers.next();
       else if (dx >= SWIPE_MIN_PX) handlers.previous();
+      else if (event.clientX < window.innerWidth / 2) handlers.previous();
       else handlers.next();
     },
     { passive: true, signal },

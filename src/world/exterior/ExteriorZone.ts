@@ -217,8 +217,9 @@ class Exterior implements ZoneInstance {
     this.environment = pmrem.fromEquirectangular(this.sky).texture;
     pmrem.dispose();
 
-    context.world.setBackground(this.sky);
-    context.world.setEnvironment(this.environment);
+    // The sky is installed by `takeSky` on mount. Building it here would leak
+    // it into the corridor when a reload lands in Act II or III and the
+    // exterior is built afterwards.
 
     this.cloud = new CloudShell(clouded(EXTERIOR_ATMOSPHERE), context.quality);
     stage.add(this.cloud.mesh);

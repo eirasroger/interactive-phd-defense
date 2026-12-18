@@ -32,13 +32,16 @@ import { zoneFor } from '@/world/zones';
  */
 const WARM_DELAY_SECONDS = 0.5;
 
+/** Share of the start-up progress bar given to the opening scene's assets. */
+const OPENING_SHARE = 0.6;
+
 export interface EngineOptions {
   readonly container: HTMLElement;
   readonly overlay: HTMLElement;
   readonly scenes: readonly SceneDefinition[];
   readonly manifest: readonly AssetEntry[];
   readonly onState: (state: SceneState) => void;
-  readonly onLoadingChange: (loading: boolean, progress: number) => void;
+  readonly onLoadingChange: (loading: boolean, progress: number, phase?: string) => void;
   readonly onDiagnostics: (fps: number, visible: boolean) => void;
   readonly onContextLost: (lost: boolean) => void;
 }
@@ -51,7 +54,7 @@ export interface EngineOptions {
 export class Engine {
   private readonly clock = new Clock();
   private readonly router = new Router();
-  private readonly assets = new AssetLoader();
+  private readonly assets: AssetLoader;
   private readonly renderer: Renderer;
   private readonly world: World;
   private readonly rig: CameraRig;
@@ -93,6 +96,7 @@ export class Engine {
       },
     });
 
+    this.assets = new AssetLoader();
     this.world = new World(this.renderer.renderer, quality);
     this.rig = new CameraRig(this.renderer.aspect);
     this.cameraDirector = new CameraDirector(this.rig);
@@ -125,19 +129,23 @@ export class Engine {
 
     this.scenes = new SceneDirector(options.scenes, {
       overlay: options.overlay,
-      world: this.world,
+      stage: this.world.stage,
       camera: this.cameraDirector,
       assets: this.assets,
       clock: this.clock,
       quality,
-      onLoadingChange: (loading, value) => {
+      onLoadingChange: (loading, value, phase) => {
         // Pause the quality ladder while loading so a load is never treated as
         // a slow machine.
         this.performance.setActive(!loading && !this.preparing);
-        // Loading continues while `prepareZones` runs. Holding the loading
-        // screen avoids a brief flash of the title slide.
-        if (!loading && this.preparing) return;
-        options.onLoadingChange(loading, value);
+        if (!this.preparing) {
+          options.onLoadingChange(loading, value, phase);
+          return;
+        }
+        // The opening's assets are the first part of the start-up load, and
+        // the loading screen stays up while `prepareZones` runs after them.
+        if (loading) options.onLoadingChange(true, value * OPENING_SHARE, phase);
+        else options.onLoadingChange(true, OPENING_SHARE, 'Building the scene');
       },
     });
 
@@ -250,13 +258,31 @@ export class Engine {
    * calls are no-ops and scene changes never hit the network.
    */
   private async prepareZones(): Promise<void> {
+    const zones = [...assetsByZone(this.options.scenes)];
+    const steps = zones.length * 3;
+    let done = 0;
+    // Reports a step, then yields a frame so the loading screen paints before
+    // the next step blocks the main thread. The timeout keeps a background tab,
+    // where frames never fire, loading.
+    const step = async (phase: string): Promise<void> => {
+      const share = OPENING_SHARE + (1 - OPENING_SHARE) * (done / steps);
+      this.options.onLoadingChange(true, share, phase);
+      done += 1;
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+        setTimeout(resolve, 100);
+      });
+    };
+
     try {
-      const zones = [...assetsByZone(this.options.scenes)];
       for (const [zone, assets] of zones) {
+        await step('Loading assets');
         await this.assets.load([...assets]);
+        await step('Building the scene');
         this.zones.preload(zoneFor(zone));
       }
       for (const [zone] of zones) {
+        await step('Preparing graphics');
         if (!this.zones.isPrepared(zone)) await this.zones.prepare(zoneFor(zone));
       }
     } catch (error) {
@@ -300,16 +326,18 @@ export class Engine {
     }
   };
 
+  /** Plays the next beat if there is one, otherwise goes to the next scene. */
+  readonly next = (): void => {
+    if (!this.scenes.advanceBeat()) this.navigate(this.scenes.currentIndex + 1);
+  };
+
+  readonly previous = (): void => {
+    if (!this.scenes.retreatBeat()) this.navigate(this.scenes.currentIndex - 1);
+  };
+
   private bindInput(): void {
     const { signal } = this.lifetime;
-
-    // Play the next beat if there is one, otherwise go to the next scene.
-    const next = (): void => {
-      if (!this.scenes.advanceBeat()) this.navigate(this.scenes.currentIndex + 1);
-    };
-    const previous = (): void => {
-      if (!this.scenes.retreatBeat()) this.navigate(this.scenes.currentIndex - 1);
-    };
+    const { next, previous } = this;
 
     bindPresenterInput(
       {

@@ -1,0 +1,262 @@
+{
+  "version": "5fba9f21",
+  "fps": 60,
+  "clips": {
+    "hold-opening": {
+      "seconds": 8,
+      "bytes": 444405
+    },
+    "return-opening": {
+      "seconds": 5.5,
+      "bytes": 1471915
+    },
+    "hold-contents": {
+      "seconds": 8,
+      "bytes": 4556057
+    },
+    "arrive-contents": {
+      "seconds": 7.2,
+      "bytes": 5705804
+    },
+    "return-contents": {
+      "seconds": 5.5,
+      "bytes": 3817413
+    },
+    "hold-lake": {
+      "seconds": 8,
+      "bytes": 1843592
+    },
+    "arrive-lake": {
+      "seconds": 7.42,
+      "bytes": 4427358
+    },
+    "return-lake": {
+      "seconds": 5.5,
+      "bytes": 1898912
+    },
+    "hold-leverage": {
+      "seconds": 8,
+      "bytes": 2352303
+    },
+    "arrive-leverage": {
+      "seconds": 6.5,
+      "bytes": 2435598
+    },
+    "return-leverage": {
+      "seconds": 5.5,
+      "bytes": 2940620
+    },
+    "hold-river": {
+      "seconds": 8,
+      "bytes": 4403117
+    },
+    "arrive-river": {
+      "seconds": 6.5,
+      "bytes": 4596814
+    },
+    "return-river": {
+      "seconds": 5.5,
+      "bytes": 5382576
+    },
+    "hold-park": {
+      "seconds": 8,
+      "bytes": 6294579
+    },
+    "arrive-park": {
+      "seconds": 6.5,
+      "bytes": 5694057
+    },
+    "return-park": {
+      "seconds": 5.5,
+      "bytes": 6625196
+    },
+    "hold-construction": {
+      "seconds": 8,
+      "bytes": 8110974
+    },
+    "arrive-construction": {
+      "seconds": 6.5,
+      "bytes": 8063724
+    },
+    "return-construction": {
+      "seconds": 8.32,
+      "bytes": 8895391
+    },
+    "hold-scaffold": {
+      "seconds": 8,
+      "bytes": 2563793
+    },
+    "arrive-scaffold": {
+      "seconds": 9.32,
+      "bytes": 4845648
+    },
+    "return-scaffold": {
+      "seconds": 5.5,
+      "bytes": 3315956
+    },
+    "hold-alternatives": {
+      "seconds": 8,
+      "bytes": 1848465
+    },
+    "arrive-alternatives": {
+      "seconds": 6.5,
+      "bytes": 3974448
+    },
+    "return-alternatives": {
+      "seconds": 5.5,
+      "bytes": 4504817
+    },
+    "hold-gaps": {
+      "seconds": 8,
+      "bytes": 6593078
+    },
+    "arrive-gaps": {
+      "seconds": 6.5,
+      "bytes": 6346672
+    },
+    "return-gaps": {
+      "seconds": 5.5,
+      "bytes": 8724632
+    },
+    "hold-objectives": {
+      "seconds": 8,
+      "bytes": 5476694
+    },
+    "arrive-objectives": {
+      "seconds": 6.5,
+      "bytes": 9070995
+    },
+    "return-objectives": {
+      "seconds": 8.32,
+      "bytes": 6654772
+    },
+    "hold-contributions": {
+      "seconds": 8,
+      "bytes": 4630013
+    },
+    "arrive-contributions": {
+      "seconds": 9.32,
+      "bytes": 7918872
+    },
+    "return-contributions": {
+      "seconds": 4.75,
+      "bytes": 3097949
+    },
+    "hold-c1": {
+      "seconds": 8,
+      "bytes": 63107
+    },
+    "arrive-c1": {
+      "seconds": 11,
+      "bytes": 4286310
+    },
+    "return-c1": {
+      "seconds": 6.5,
+      "bytes": 1333783
+    },
+    "hold-c2": {
+      "seconds": 8,
+      "bytes": 63891
+    },
+    "arrive-c2": {
+      "seconds": 7.5,
+      "bytes": 1207441
+    },
+    "return-c2": {
+      "seconds": 6.73,
+      "bytes": 1410787
+    },
+    "hold-c3": {
+      "seconds": 8,
+      "bytes": 62171
+    },
+    "arrive-c3": {
+      "seconds": 7.73,
+      "bytes": 1303986
+    },
+    "return-c3": {
+      "seconds": 7,
+      "bytes": 1049138
+    },
+    "hold-c4": {
+      "seconds": 8,
+      "bytes": 64548
+    },
+    "arrive-c4": {
+      "seconds": 8,
+      "bytes": 1015124
+    },
+    "return-c4": {
+      "seconds": 7,
+      "bytes": 1464299
+    },
+    "hold-c5": {
+      "seconds": 8,
+      "bytes": 56218
+    },
+    "arrive-c5": {
+      "seconds": 7.07,
+      "bytes": 1160578
+    },
+    "return-c5": {
+      "seconds": 5.5,
+      "bytes": 318894
+    },
+    "hold-whole": {
+      "seconds": 8,
+      "bytes": 461450
+    },
+    "arrive-whole": {
+      "seconds": 9.5,
+      "bytes": 1719104
+    },
+    "return-whole": {
+      "seconds": 5.5,
+      "bytes": 487083
+    },
+    "hold-ai": {
+      "seconds": 8,
+      "bytes": 272550
+    },
+    "arrive-ai": {
+      "seconds": 4.9,
+      "bytes": 313288
+    },
+    "return-ai": {
+      "seconds": 5.5,
+      "bytes": 728725
+    },
+    "hold-discussion": {
+      "seconds": 8,
+      "bytes": 548379
+    },
+    "arrive-discussion": {
+      "seconds": 5.6,
+      "bytes": 773619
+    },
+    "return-discussion": {
+      "seconds": 5.5,
+      "bytes": 737335
+    },
+    "hold-conclusions": {
+      "seconds": 8,
+      "bytes": 133128
+    },
+    "arrive-conclusions": {
+      "seconds": 6.6,
+      "bytes": 803889
+    },
+    "return-conclusions": {
+      "seconds": 5.5,
+      "bytes": 241685
+    },
+    "hold-close": {
+      "seconds": 8,
+      "bytes": 329721
+    },
+    "arrive-close": {
+      "seconds": 7,
+      "bytes": 456823
+    }
+  }
+}

@@ -1,9 +1,7 @@
 import type { Group, PerspectiveCamera } from 'three';
 import type { QualitySettings } from '@/config/quality';
-import type { AssetLoader } from '@/engine/assets/AssetLoader';
 import type { CameraMoveOptions, CameraPose } from '@/engine/camera/types';
 import type { Atmosphere } from '@/engine/render/atmosphere';
-import type { World } from '@/engine/render/World';
 import type { FrameHandler, NavDirection } from '@/engine/types';
 import type { ZoneCrossing } from '@/engine/world/types';
 
@@ -12,10 +10,8 @@ export interface SceneContext {
   readonly root: HTMLElement;
   /** 3D content root. Detached from the world automatically on exit. */
   readonly stage: Group;
-  readonly world: World;
   /** Read-only use: tethering DOM to world points. The camera director moves it. */
   readonly camera: PerspectiveCamera;
-  readonly assets: AssetLoader;
   readonly quality: QualitySettings;
   /** Seconds of camera travel before content appears. Scene reveals must offset by it. */
   readonly entryDelay: number;

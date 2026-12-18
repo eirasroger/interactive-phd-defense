@@ -22,7 +22,11 @@ rmSync(kitDir, { recursive: true, force: true });
 rmSync(join(RELEASE_DIR, ZIP_NAME), { force: true });
 mkdirSync(join(kitDir, 'launcher'), { recursive: true });
 
-cpSync('dist', join(kitDir, 'app'), { recursive: true });
+// The phone video clips are left out: the kit runs on a desktop, which renders live.
+cpSync('dist', join(kitDir, 'app'), {
+  recursive: true,
+  filter: (source) => !/[\\/]video([\\/]|$)/.test(source.slice('dist'.length)),
+});
 cpSync(join(LAUNCHER_DIR, 'Launcher.cs'), join(kitDir, 'launcher', 'Launcher.cs'));
 for (const script of ['Start safe mode.bat', 'Start fallback.bat']) {
   cpSync(join(LAUNCHER_DIR, script), join(kitDir, script));

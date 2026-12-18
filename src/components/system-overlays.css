@@ -1,50 +1,3 @@
-.loading-screen {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-presenter);
-
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: var(--s-4);
-
-  background-color: var(--c-base);
-  opacity: 0;
-  transition: opacity var(--d-quick) var(--e-standard);
-}
-
-.loading-screen.is-visible {
-  opacity: 1;
-}
-
-.loading-screen[hidden] {
-  display: none;
-}
-
-.loading-label {
-  font-size: var(--t-label);
-  letter-spacing: var(--ls-micro);
-  font-family: var(--font-label);
-  text-transform: uppercase;
-  color: var(--c-text-faint);
-}
-
-.loading-track {
-  width: 18rem;
-  height: 1px;
-  background-color: var(--c-border);
-  overflow: hidden;
-}
-
-.loading-fill {
-  display: block;
-  height: 100%;
-  transform: scaleX(0);
-  transform-origin: left center;
-  background-color: var(--c-circular);
-  transition: transform var(--d-quick) var(--e-standard);
-}
-
 .diagnostics {
   position: fixed;
   inset-block-start: var(--s-4);
@@ -85,7 +38,7 @@
 
 /*
  * Lives on #viewport outside the scaled #stage, which shrinks to about 0.2 in
- * portrait. Sized in vw/vh (window units) so it stays readable.
+ * portrait. Motion is transform and opacity only.
  */
 .orientation-notice {
   display: none;
@@ -95,18 +48,103 @@
   .orientation-notice {
     position: fixed;
     inset: 0;
-    z-index: var(--z-presenter);
+    z-index: calc(var(--z-presenter) + 1);
 
     display: grid;
     align-content: center;
     justify-items: center;
-    padding: 12vw;
+    gap: var(--s-8);
+    padding: var(--s-12);
 
-    background-color: var(--c-void);
+    background: linear-gradient(180deg, #e9eef4 0%, #dbe6f2 55%, #cfdbe8 100%);
     text-align: center;
-    text-wrap: balance;
-    font-size: clamp(1rem, 4.5vw, 1.5rem);
-    line-height: var(--lh-snug);
-    color: var(--c-text-muted);
+    animation: orientation-enter var(--d-slow) var(--e-enter) both;
+  }
+}
+
+.orientation-figure {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 7.5rem;
+  aspect-ratio: 1;
+}
+
+.orientation-device {
+  width: 2.75rem;
+  animation: orientation-turn 3.6s var(--e-camera) infinite;
+  will-change: transform, opacity;
+}
+
+.orientation-phone {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.orientation-body {
+  fill: #f6f8fb;
+  stroke: #0a0c10;
+  stroke-width: 1.75;
+}
+
+.orientation-screen {
+  fill: #dbe6f2;
+}
+
+.orientation-island {
+  fill: #0a0c10;
+}
+
+.orientation-arrow {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  fill: none;
+  stroke: #46505e;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: 50% 50%;
+  animation: orientation-cue 3.6s var(--e-standard) infinite;
+  will-change: transform, opacity;
+}
+
+.orientation-label {
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  letter-spacing: var(--ls-micro);
+  text-transform: uppercase;
+  color: #46505e;
+}
+
+/*
+ * A quarter turn clockwise, the way the arrow points. The phone then fades
+ * out in landscape and returns upright, so it never turns backwards.
+ */
+@keyframes orientation-turn {
+  0%, 16% { opacity: 1; transform: rotate(0deg); }
+  46%, 76% { opacity: 1; transform: rotate(90deg); }
+  86% { opacity: 0; transform: rotate(90deg); }
+  90% { opacity: 0; transform: rotate(0deg); }
+  100% { opacity: 1; transform: rotate(0deg); }
+}
+
+/* The arrow appears, travels with the turn and clears before the hold. */
+@keyframes orientation-cue {
+  0% { opacity: 0; transform: rotate(-24deg); }
+  12% { opacity: 1; transform: rotate(-8deg); }
+  40% { opacity: 1; transform: rotate(10deg); }
+  54%, 100% { opacity: 0; transform: rotate(22deg); }
+}
+
+@keyframes orientation-enter {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orientation-device,
+  .orientation-arrow {
+    animation: none;
   }
 }

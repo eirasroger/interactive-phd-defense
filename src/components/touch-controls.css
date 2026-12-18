@@ -1,0 +1,140 @@
+/*
+ * Phone navigation, on the viewport outside the scaled stage so the targets
+ * stay finger-sized. The buttons sit centred in the letterbox bars beside the
+ * 16:9 stage, and overlap its edge when the bars are too narrow.
+ */
+.touch-controls {
+  display: none;
+}
+
+@media (pointer: coarse) and (hover: none) {
+  .touch-controls {
+    --bar: max(0px, calc((100vw - 100dvh * 16 / 9) / 2));
+    --target: 2.75rem;
+
+    display: contents;
+  }
+}
+
+.touch-nav {
+  position: fixed;
+  inset-block: 0;
+  z-index: var(--z-chrome);
+  display: grid;
+  place-items: center;
+  width: max(var(--target), var(--bar));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-text);
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+.touch-nav.is-previous {
+  inset-inline-start: env(safe-area-inset-left);
+}
+
+.touch-nav.is-next {
+  inset-inline-end: env(safe-area-inset-right);
+}
+
+.touch-nav-disc {
+  display: grid;
+  place-items: center;
+  width: var(--target);
+  aspect-ratio: 1;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 50%;
+  background-color: rgb(18 22 28 / 0.62);
+  opacity: 0.78;
+  transition:
+    transform var(--d-quick) var(--e-enter),
+    opacity var(--d-quick) var(--e-standard),
+    background-color var(--d-quick) var(--e-standard);
+}
+
+.touch-nav svg {
+  width: 1.25rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.touch-nav:active .touch-nav-disc {
+  transform: scale(0.9);
+  opacity: 1;
+  background-color: rgb(45 212 167 / 0.3);
+}
+
+.touch-nav:disabled .touch-nav-disc {
+  opacity: 0.18;
+}
+
+/*
+ * The opening slide's cue: the next button turns solid, its chevron nudges
+ * toward the next slide and a halo leaves it on the same beat.
+ */
+.touch-nav.is-cued .touch-nav-disc {
+  position: relative;
+  border-color: transparent;
+  background-color: var(--c-text);
+  color: var(--c-base);
+  opacity: 1;
+  box-shadow: 0 0.5rem 1.5rem rgb(7 9 13 / 0.4);
+  transition-delay: 1.2s;
+}
+
+.touch-nav.is-cued .touch-nav-disc::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--c-text);
+  border-radius: 50%;
+  opacity: 0;
+  animation: touch-halo 2.4s var(--e-enter) 2s infinite;
+  will-change: transform, opacity;
+}
+
+.touch-nav.is-cued svg {
+  animation: touch-nudge 2.4s var(--e-standard) 2s infinite;
+  will-change: transform;
+}
+
+@keyframes touch-halo {
+  0%, 12% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  18% {
+    opacity: 0.7;
+  }
+  70%, 100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+@keyframes touch-nudge {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  10% { transform: translate3d(0.1875rem, 0, 0); }
+  22% { transform: translate3d(0, 0, 0); }
+}
+
+/* A tap waiting for its clip: the disc breathes until the travel starts. */
+.is-buffering .touch-nav .touch-nav-disc {
+  animation: touch-buffering 0.9s var(--e-standard) infinite alternate;
+}
+
+@keyframes touch-buffering {
+  to { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .touch-nav.is-cued .touch-nav-disc::before,
+  .touch-nav.is-cued svg {
+    animation: none;
+  }
+}

@@ -2,10 +2,9 @@ import { Group } from 'three';
 import { entryEase } from '@/animations/entry';
 import { TRANSITION } from '@/config/presentation';
 import type { QualitySettings } from '@/config/quality';
-import type { AssetLoader } from '@/engine/assets/AssetLoader';
+import type { ProgressHandler } from '@/engine/assets/AssetLoader';
 import type { CameraDirector } from '@/engine/camera/CameraDirector';
 import type { Clock } from '@/engine/Clock';
-import type { World } from '@/engine/render/World';
 import type { FrameHandler, NavDirection } from '@/engine/types';
 import type { SceneContext, SceneDefinition, SceneInstance } from './types';
 
@@ -31,14 +30,22 @@ export interface SceneState {
   readonly beats: number;
 }
 
+/** The part of `AssetLoader` scenes need: their declared assets loaded before entry. */
+export interface SceneAssets {
+  has(id: string): boolean;
+  load(ids: readonly string[], onProgress?: ProgressHandler): Promise<void>;
+  prefetch(ids: readonly string[]): void;
+}
+
 export interface SceneDirectorDeps {
   readonly overlay: HTMLElement;
-  readonly world: World;
+  /** Parent of each scene's 3D group. */
+  readonly stage: Group;
   readonly camera: CameraDirector;
-  readonly assets: AssetLoader;
+  readonly assets: SceneAssets;
   readonly clock: Clock;
   readonly quality: QualitySettings;
-  readonly onLoadingChange: (loading: boolean, progress: number) => void;
+  readonly onLoadingChange: (loading: boolean, progress: number, phase?: string) => void;
 }
 
 /**
@@ -148,7 +155,7 @@ export class SceneDirector {
     try {
       await this.deps.assets.load(ids, (loaded, total) => {
         if (requestToken === this.token) {
-          this.deps.onLoadingChange(true, total === 0 ? 1 : loaded / total);
+          this.deps.onLoadingChange(true, total === 0 ? 1 : loaded / total, 'Loading assets');
         }
       });
     } finally {
@@ -172,7 +179,7 @@ export class SceneDirector {
 
     const group = new Group();
     group.name = `scene:${definition.id}`;
-    this.deps.world.stage.add(group);
+    this.deps.stage.add(group);
 
     const controller = new AbortController();
     const disposers: Array<() => void> = [];
@@ -181,9 +188,7 @@ export class SceneDirector {
     const context: SceneContext = {
       root: layer,
       stage: group,
-      world: this.deps.world,
       camera: this.deps.camera.camera,
-      assets: this.deps.assets,
       quality: this.deps.quality,
       entryDelay,
       signal: controller.signal,
@@ -223,7 +228,7 @@ export class SceneDirector {
     // Deferred so the outgoing scene can animate out first.
     window.setTimeout(() => {
       for (const dispose of active.disposers) dispose();
-      this.deps.world.stage.remove(active.group);
+      this.deps.stage.remove(active.group);
       active.layer.remove();
     }, EXIT_REMOVAL_MS);
   }

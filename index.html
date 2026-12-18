@@ -21,6 +21,35 @@
         <div id="canvas-layer"></div>
         <div id="overlay-layer"></div>
       </main>
+      <!--
+        In the markup so they paint with the first stylesheet, before the
+        scripts arrive. Scripts take the loading screen over.
+      -->
+      <div class="loading-screen is-visible" role="status" aria-live="polite">
+        <div class="loading-screen-content">
+          <div class="loading-screen-meta">
+            <span class="loading-screen-label">Loading</span>
+            <span class="loading-screen-percent">0%</span>
+          </div>
+          <div class="loading-screen-track"><span class="loading-screen-fill"></span></div>
+        </div>
+      </div>
+      <div class="orientation-notice" role="status">
+        <div class="orientation-figure">
+          <svg class="orientation-arrow" viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M 18.9 18.9 A 44 44 0 0 1 81.1 18.9" />
+            <path d="M 79.7 9 L 81.1 18.9 L 71.2 17.5" />
+          </svg>
+          <div class="orientation-device">
+            <svg class="orientation-phone" viewBox="0 0 40 72" aria-hidden="true">
+              <rect class="orientation-body" x="1.5" y="1.5" width="37" height="69" rx="7" />
+              <rect class="orientation-screen" x="5" y="9" width="30" height="54" rx="2.5" />
+              <rect class="orientation-island" x="15" y="4.25" width="10" height="2.5" rx="1.25" />
+            </svg>
+          </div>
+        </div>
+        <p class="orientation-label">Rotate your phone</p>
+      </div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

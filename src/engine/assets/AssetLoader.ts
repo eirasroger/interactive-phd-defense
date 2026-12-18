@@ -11,6 +11,7 @@ export interface AssetEntry {
   readonly kind: AssetKind;
 }
 
+/** `loaded` is fractional: assets still downloading count by their share of bytes received. */
 export type ProgressHandler = (loaded: number, total: number) => void;
 
 /**
@@ -44,19 +45,22 @@ export class AssetLoader {
 
   /** Resolves once every requested asset is available. */
   async load(ids: readonly string[], onProgress?: ProgressHandler): Promise<void> {
-    const pending = ids.filter((id) => !this.cache.has(id));
-    let completed = ids.length - pending.length;
+    const shares = new Map(ids.map((id) => [id, this.resolved.has(id) ? 1 : 0]));
+    const report = (): void => {
+      let loaded = 0;
+      for (const share of shares.values()) loaded += share;
+      onProgress?.(loaded, ids.length);
+    };
 
-    onProgress?.(completed, ids.length);
-
+    report();
     await Promise.all(
       ids.map(async (id) => {
-        const wasCached = this.cache.has(id);
-        await this.request(id);
-        if (!wasCached) {
-          completed += 1;
-          onProgress?.(completed, ids.length);
-        }
+        await this.request(id, (share) => {
+          shares.set(id, share);
+          report();
+        });
+        shares.set(id, 1);
+        report();
       }),
     );
   }
@@ -86,7 +90,15 @@ export class AssetLoader {
 
   private readonly resolved = new Map<string, GLTF | Texture>();
 
-  private request(id: string): Promise<GLTF | Texture> {
+  private readonly listeners = new Map<string, Set<(share: number) => void>>();
+
+  private request(id: string, onShare?: (share: number) => void): Promise<GLTF | Texture> {
+    if (onShare) {
+      const listeners = this.listeners.get(id) ?? new Set();
+      listeners.add(onShare);
+      this.listeners.set(id, listeners);
+    }
+
     const existing = this.cache.get(id);
     if (existing) return existing;
 
@@ -96,9 +108,12 @@ export class AssetLoader {
     }
 
     const promise =
-      entry.kind === 'model' ? this.loadModel(entry.url) : this.loadTexture(entry.url);
+      entry.kind === 'model'
+        ? this.loadModel(entry.url, (share) => this.listeners.get(id)?.forEach((listener) => listener(share)))
+        : this.loadTexture(entry.url);
 
     const tracked = promise.then((value) => {
+      this.listeners.delete(id);
       this.resolved.set(id, value);
       return value;
     });
@@ -107,8 +122,11 @@ export class AssetLoader {
     return tracked;
   }
 
-  private loadModel(url: string): Promise<GLTF> {
-    return this.gltf.loadAsync(url);
+  /** Bytes are 90% of a model's share; parsing and decoding are the rest. */
+  private loadModel(url: string, onShare: (share: number) => void): Promise<GLTF> {
+    return this.gltf.loadAsync(url, (event) => {
+      if (event.lengthComputable && event.total > 0) onShare(0.9 * (event.loaded / event.total));
+    });
   }
 
   private async loadTexture(url: string): Promise<Texture> {

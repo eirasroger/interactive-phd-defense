@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Recorder</title>
+    <style>
+      html, body { margin: 0; background: #000; overflow: hidden; }
+      #canvas-layer { position: absolute; inset: 0 auto auto 0; width: 1920px; height: 1080px; }
+      #overlay-layer { display: none; }
+      #status { position: fixed; left: 8px; bottom: 8px; z-index: 1; font: 12px monospace; color: #0f0; }
+    </style>
+  </head>
+  <body>
+    <div id="canvas-layer"></div>
+    <div id="overlay-layer"></div>
+    <pre id="status">starting</pre>
+    <script type="module" src="./record.ts"></script>
+  </body>
+</html>
